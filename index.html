@@ -1265,7 +1265,7 @@ const SY = (() => {
   function pegsHTML(players) {
     const EDGE = Array.from({ length: 9 }, (_, i) => `<i style="--z:${(i * 0.29).toFixed(2)};--b:${(0.68 + i * 0.04).toFixed(2)}"></i>`).join('');
     return players.map((pl, pi) => Array.from({ length: 13 }, (_, k) => k + 1).map((n) => `<div class="peg" id="pg-${pi}-${n}" data-pi="${pi}" data-n="${n}" style="--c:${HEX[pl.color]};--hi:${TOPC[pl.color]};--lo:${DARKC[pl.color]}">
-      <div class="sc"><div class="shadow"></div><div class="halo"></div><div class="stage"><div class="tilt"><div class="edge">${EDGE}</div><div class="face"><b class="${n === 6 || n === 9 ? 'w ' : ''}${n > 9 ? 'two' : ''}">${n}</b></div></div></div><div class="hit"></div></div></div>`).join('')).join('');
+      <div class="sc"><div class="shadow"></div><div class="halo"></div><div class="stage"><div class="tilt"><div class="edge">${EDGE}</div><div class="face"><b class="${n === 8 || n === 9 ? 'w ' : ''}${n > 9 ? 'two' : ''}">${n}</b></div></div></div><div class="hit"></div></div></div>`).join('')).join('');
   }
   function fitBoard() {
     const w = $('#boardWrap').clientWidth;
@@ -1350,7 +1350,7 @@ const SY = (() => {
       const pips = Array.from({ length: 7 }, (_, i) => `<i class="${i < dom ? 'on' : ''}"></i>`).join('');
       const d10 = SY.isDom(s, pi, 10), d11 = SY.isDom(s, pi, 11);
       const chips = Array.from({ length: 13 }, (_, k) => k + 1).map((n) => {
-        const p = s.pos[pi][n - 1], cls = [(n === 6 || n === 9) ? 'w' : '', SY.isDom(s, pi, n) ? 'dom' : '', p === SY.HOME[pi][n] ? 'home' : ''].join(' ').trim();
+        const p = s.pos[pi][n - 1], cls = [(n === 8 || n === 9) ? 'w' : '', SY.isDom(s, pi, n) ? 'dom' : '', p === SY.HOME[pi][n] ? 'home' : ''].join(' ').trim();
         return `<span class="${cls}" style="--c:${HEX[pl.color]};--hi:${TOPC[pl.color]};--lo:${DARKC[pl.color]}" title="Piece ${n}">${n}</span>`;
       }).join('');
       return `<div class="pl${pi === s.turn && s.phase !== 'over' ? ' me' : ''}" style="--c:${HEX[pl.color]}"><b>${esc(pl.name)}${app.online && app.online.pid === pi ? ' (you)' : ''}</b>
@@ -1886,7 +1886,7 @@ const SY = (() => {
     for (let pi = 0; pi < 2; pi++) for (let n = 1; n <= 13; n++) {
       const p = POS[SY.HOME[pi][n]], col = E.COLORS[pi], rot = pi === 0 ? 180 : 0;
       h += `<g class="bgpeg" style="animation-delay:${((n * 0.37 + pi * 0.9) % 3.4).toFixed(2)}s"><g transform="translate(${p.x} ${p.y})"><ellipse cx=".7" cy="1.5" rx="4" ry="3.6" fill="rgba(0,0,0,.45)"/><circle cy="1.1" r="3.9" fill="${DARKC[col]}"/><circle r="3.9" fill="url(#bgp${pi})" stroke="rgba(255,255,255,.35)" stroke-width=".25"/>
-        <text transform="rotate(${rot})" y="${n > 9 ? 1.3 : 1.55}" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="900" font-size="${n > 9 ? 3.7 : 4.4}" fill="${n === 6 || n === 9 ? '#fff' : '#ffd21a'}" stroke="rgba(0,0,0,.35)" stroke-width=".15" paint-order="stroke">${n}</text></g></g>`;
+        <text transform="rotate(${rot})" y="${n > 9 ? 1.3 : 1.55}" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="900" font-size="${n > 9 ? 3.7 : 4.4}" fill="${n === 8 || n === 9 ? '#fff' : '#ffd21a'}" stroke="rgba(0,0,0,.35)" stroke-width=".15" paint-order="stroke">${n}</text></g></g>`;
     }
     return h;
   }
