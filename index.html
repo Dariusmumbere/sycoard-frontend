@@ -468,8 +468,8 @@ body.olive .ol-dock{display:flex}
    SYCOARD additions: pegs (3-D printed cylinders), board, players, clock, hero
    ===================================================================================================== */
 :root{--orange-half:#f68a0c;--grey-half:#a9a1b9}
-.title-rk .t2 .d1{color:#2b7de9;background:#2b7de9}.title-rk .t2 .d2{color:#e0292e;background:#e0292e}
-.title-rk .t2 .d3{color:#f68a0c;background:#f68a0c}.title-rk .t2 .d4{color:#a9a1b9;background:#a9a1b9}
+.title-rk .t2 .d1{color:#d8dbe3;background:#d8dbe3}.title-rk .t2 .d2{color:#f0a41e;background:#f0a41e}
+.title-rk .t2 .d3{color:#f5b01a;background:#f5b01a}.title-rk .t2 .d4{color:#b8b7b7;background:#b8b7b7}
 #s-modes .title-rk .t1{font-size:clamp(30px,10vw,58px)}
 .slogan b.c1{color:#7db6ff}.slogan b.c2{color:#ffb454}.slogan b.c3{color:#ff8a8d}
 .mode:nth-child(3){--a:#9a86e6;--g:radial-gradient(90% 70% at 50% 0%,rgba(190,185,255,.6),transparent 62%);animation-delay:.19s;grid-column:1/-1;min-height:clamp(104px,24vw,150px)}
@@ -490,35 +490,35 @@ body.olive .ol-dock{display:flex}
 #hlg .hl-hit{fill:transparent;cursor:pointer}
 body.nohl #hlg .hl-dest,body.nohl #hlg .hl-target,body.nohl #hlg .hl-hint,body.nohl #hlg .hl-path,body.nohl #hlg .hl-last,body.nohl #hlg .hl-jump{opacity:0;animation:none}
 body.nohl .peg.can .halo{display:none}
-/* pegs */
+/* pegs – modelled on the real 3-D printed tokens: flat cap with an engraved number on a glossy cylindrical body */
 .pegs{position:absolute;inset:0;pointer-events:none;isolation:isolate}
-.peg{--d:calc(var(--u,5px) * 8.4);position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;
+.peg{--d:calc(var(--u,5px) * 6.6);position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;
   transform:translate(calc(var(--x,0) * var(--k,5px)),calc(var(--y,0) * var(--k,5px)));transition:transform .17s cubic-bezier(.3,.9,.4,1)}
 .peg .sc{position:absolute;left:0;top:0;width:0;height:0;transform:scale(var(--s,1));transition:transform .2s}
 .peg .stage,.peg .shadow,.peg .hit,.peg .halo{position:absolute;width:var(--d);height:var(--d);left:calc(var(--d) / -2);top:calc(var(--d) / -2);border-radius:50%}
-.peg .shadow{left:calc(var(--d) / -2 + var(--u,5px) * .5);top:calc(var(--d) / -2 + var(--u,5px) * 1.2);background:rgba(0,0,0,.5);filter:blur(calc(var(--u,5px) * .65))}
-.peg .stage{perspective:calc(var(--u,5px) * 46)}
+.peg .shadow{left:calc(var(--d) / -2 - var(--u,5px) * 1.1);top:calc(var(--d) / -2 - var(--u,5px) * .2);background:rgba(0,0,0,.42);filter:blur(calc(var(--u,5px) * .7))}
+.peg .stage{perspective:calc(var(--u,5px) * 60)}
 .peg .tilt,.peg .edge{position:absolute;inset:0;transform-style:preserve-3d}
-.peg .tilt{transform:rotateX(20deg)}
-.peg .edge i{position:absolute;inset:0;border-radius:50%;background-color:var(--lo);transform:translateZ(calc(var(--u,5px) * var(--z,0)));filter:brightness(var(--b,1))}
-.peg .face{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;transform:translateZ(calc(var(--u,5px) * 2.5));
-  background:radial-gradient(circle at 36% 30%,var(--hi) 0,var(--c) 54%,var(--lo) 100%);
-  box-shadow:inset 0 0 0 calc(var(--u,5px) * .22) rgba(255,255,255,.32),inset 0 calc(var(--u,5px) * -.4) calc(var(--u,5px) * .8) calc(var(--u,5px) * .3) rgba(0,0,0,.3)}
-.peg .face::before{content:"";position:absolute;left:14%;top:8%;width:46%;height:26%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,0));transform:rotate(-22deg)}
-.peg .face b{position:relative;display:block;font-weight:900;font-size:calc(var(--u,5px) * 4);line-height:1;color:#ffd21a;letter-spacing:calc(var(--u,5px) * -.1);
-  transform:rotate(var(--rot,0deg));text-shadow:0 calc(var(--u,5px) * .16) 0 rgba(0,0,0,.45),0 0 calc(var(--u,5px) * .4) rgba(0,0,0,.3)}
-.peg .face b.w{color:#fff}
-.peg .face b.two{font-size:calc(var(--u,5px) * 3.35)}
+.peg .tilt{transform:rotateX(22deg)}
+.peg .edge i{position:absolute;inset:0;border-radius:50%;
+  background:linear-gradient(90deg,rgba(0,0,0,.42) 0%,rgba(255,255,255,.34) 26%,rgba(255,255,255,.06) 52%,rgba(0,0,0,.2) 78%,rgba(0,0,0,.45) 100%),linear-gradient(var(--hi),var(--lo));
+  transform:translateZ(calc(var(--u,5px) * var(--z,0)));filter:brightness(var(--b,1))}
+.peg .face{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;transform:translateZ(calc(var(--u,5px) * 7.4));
+  background:radial-gradient(circle at 38% 32%,#fff9 0,transparent 42%),radial-gradient(circle at 50% 50%,var(--top) 0,var(--top) 72%,var(--rim) 100%);
+  box-shadow:inset 0 0 0 calc(var(--u,5px) * .28) var(--rim),inset 0 calc(var(--u,5px) * -.3) calc(var(--u,5px) * .6) rgba(0,0,0,.18)}
+.peg .face b{position:relative;display:block;font-weight:800;font-size:calc(var(--u,5px) * 3.7);line-height:1;color:var(--num);letter-spacing:calc(var(--u,5px) * -.08);
+  transform:rotate(var(--rot,0deg));text-shadow:0 calc(var(--u,5px) * .08) 0 rgba(255,255,255,.35)}
+.peg .face b.two{font-size:calc(var(--u,5px) * 3)}
 .peg .hit{width:calc(var(--d) * 1.1);height:calc(var(--d) * 1.1);left:calc(var(--d) * -.55);top:calc(var(--d) * -.55);pointer-events:none;cursor:default}
 .peg.can .hit{pointer-events:auto;cursor:pointer}
-.peg .halo{display:none;width:calc(var(--d) * 1.32);height:calc(var(--d) * 1.32);left:calc(var(--d) * -.66);top:calc(var(--d) * -.66);border:calc(var(--u,5px) * .24) dashed #fff;box-shadow:0 0 calc(var(--u,5px) * 1.2) rgba(255,255,255,.7)}
+.peg .halo{display:none;width:calc(var(--d) * 1.5);height:calc(var(--d) * 1.5);left:calc(var(--d) * -.75);top:calc(var(--d) * -.75);border:calc(var(--u,5px) * .24) dashed #fff;box-shadow:0 0 calc(var(--u,5px) * 1.2) rgba(255,255,255,.7)}
 .peg.can .halo{display:block;animation:haloSpin 3s linear infinite}
 .peg.sel .halo{display:block;border-style:solid;border-color:#fff;animation:none;box-shadow:0 0 calc(var(--u,5px) * 1.6) #fff}
 .peg.dom .halo{display:block;border:calc(var(--u,5px) * .3) solid #ffd34d;box-shadow:0 0 calc(var(--u,5px) * 1.8) rgba(255,200,40,.95);animation:domPulse 1.6s ease-in-out infinite alternate}
 @keyframes domPulse{from{opacity:.55}to{opacity:1}}
 @keyframes haloSpin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.09)}100%{transform:rotate(360deg) scale(1)}}
-.peg.sel .sc{transform:scale(1.1) translateY(calc(var(--u,5px) * -.9))}
-.peg.hop .sc{transform:scale(1.16) translateY(calc(var(--u,5px) * -1.4))}
+.peg.sel .sc{transform:scale(1.08) translateY(calc(var(--u,5px) * -1.2))}
+.peg.hop .sc{transform:scale(1.12) translateY(calc(var(--u,5px) * -2))}
 .flash{position:absolute;left:50%;top:50%;translate:-50% -50%;pointer-events:none;font-weight:900;font-size:clamp(20px,5.4vw,40px);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;
   padding:12px 26px;border-radius:99px;background:rgba(6,6,12,.88);border:2px solid var(--c,#fff);box-shadow:0 0 34px var(--c,#fff);animation:flash 1.15s ease both;z-index:30}
 @keyframes flash{0%{opacity:0;transform:scale(.5)}18%{opacity:1;transform:scale(1.08)}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
@@ -541,10 +541,9 @@ body.nohl .peg.can .halo{display:none}
 .dpips em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.08em;margin-left:6px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25)}
 .dpips em.on{background:rgba(245,196,81,.25);border-color:#ffd34d;color:#ffe9a0}
 .pcs{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
-.pcs span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;color:#ffd21a;background:radial-gradient(circle at 36% 30%,var(--hi),var(--c) 60%,var(--lo));border:2px solid rgba(255,255,255,.25)}
-.pcs span.w{color:#fff}
-.pcs span.dom{border-color:#ffd34d;box-shadow:0 0 8px #ffcf40}
-.pcs span.home{opacity:.55}
+.pcs span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--num);background:radial-gradient(circle at 38% 32%,#fff8,transparent 45%),var(--top);border:2px solid var(--rim)}
+.pcs span.dom{border-color:#ffd34d;box-shadow:0 0 8px #ffcf40,0 0 0 2px #ffd34d}
+.pcs span.home{opacity:.6}
 .sidechip{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 5px 0 2px;vertical-align:-1px}
 .rule-list li{margin-bottom:7px;line-height:1.45}
 .rule-list{padding-left:18px;font-size:13.5px}
@@ -2092,11 +2091,15 @@ const SY = (() => {
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const HEX = { blue: '#2b6fe6', red: '#e0292e' };
-  const LIGHT = { blue: '#7db6ff', red: '#ff8a8d' };
-  const DARKC = { blue: '#0a2f86', red: '#7a0f13' };
-  const TOPC = { blue: '#4b8cff', red: '#ff5a5e' };
-  const CNAME = { blue: 'Blue', red: 'Red' };
+  /* The pegs of the real game: SILVER pieces (internal colour "blue") stand on the orange half, ORANGE pieces ("red") on the grey half. */
+  const HEX = { blue: '#cfd2da', red: '#f0a41e' };       // accent colour of each side (names, banners, swatches)
+  const LIGHT = { blue: '#eef0f5', red: '#ffc760' };
+  const DARKC = { blue: '#8c9099', red: '#8f4f10' };     // peg body, dark edge
+  const TOPC = { blue: '#e6e8ec', red: '#e9a64a' };      // peg body, lit edge
+  const PEGTOP = { blue: '#f5f2ea', red: '#f0b020' };    // flat top of the peg
+  const PEGRIM = { blue: '#d6d3ca', red: '#c88c0c' };
+  const PEGNUM = { blue: '#4a2f17', red: '#3a2410' };    // engraved number
+  const CNAME = { blue: 'Silver', red: 'Orange' };
   const SIDE = { blue: 'Orange side', red: 'Grey side' };
   const DIFF = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
   const MATCH = { first7: 'Race to 7', t15: 'Timed · 15 min', t20: 'Timed · 20 min' };
@@ -2142,7 +2145,7 @@ const SY = (() => {
      HOME – orbit ring of coloured studs
      =================================================================== */
   function buildOrbit() {
-    const cols = ['#2b6fe6', '#f68a0c', '#e0292e', '#a9a1b9'];
+    const cols = ['#d8dbe3', '#f5b01a', '#f0a41e', '#b8b7b7'];
     let h = '<svg viewBox="-100 -100 200 200">';
     for (let k = 0; k < 40; k++) {
       const side = Math.floor(k / 10), ang = k * 9 - 45;
@@ -2246,7 +2249,7 @@ const SY = (() => {
     if (mode === 'computer') {
       h += `<div class="row"><label>Computer level</label><div class="seg" id="diff">${Object.keys(DIFF).map((d) => `<button data-v="${d}" class="${s.difficulty === d ? 'on' : ''}">${DIFF[d]}</button>`).join('')}</div></div>`;
     }
-    h += `<div class="row"><label>${mode === 'computer' ? 'You &amp; your opponent' : 'Players'} <span style="opacity:.7;text-transform:none;letter-spacing:0">· Blue plays the orange half, Red plays the grey half</span></label>`;
+    h += `<div class="row"><label>${mode === 'computer' ? 'You &amp; your opponent' : 'Players'} <span style="opacity:.7;text-transform:none;letter-spacing:0">· Silver plays the orange half, Orange plays the grey half</span></label>`;
     seats.forEach((st) => {
       h += `<div class="seat" style="--c:${HEX[st.color]}"><div class="num">${st.idx + 1}</div>
         ${st.ai ? `<div class="ai-name">🤖 ${esc(st.name)}<small>${DIFF[s.difficulty]} · AI</small></div>`
@@ -2319,9 +2322,9 @@ const SY = (() => {
     fitBoard();
   }
   function pegsHTML(players) {
-    const EDGE = Array.from({ length: 9 }, (_, i) => `<i style="--z:${(i * 0.29).toFixed(2)};--b:${(0.68 + i * 0.04).toFixed(2)}"></i>`).join('');
-    return players.map((pl, pi) => Array.from({ length: 13 }, (_, k) => k + 1).map((n) => `<div class="peg" id="pg-${pi}-${n}" data-pi="${pi}" data-n="${n}" style="--c:${HEX[pl.color]};--hi:${TOPC[pl.color]};--lo:${DARKC[pl.color]}">
-      <div class="sc"><div class="shadow"></div><div class="halo"></div><div class="stage"><div class="tilt"><div class="edge">${EDGE}</div><div class="face"><b class="${n === 6 || n === 9 ? 'w ' : ''}${n > 9 ? 'two' : ''}">${n}</b></div></div></div><div class="hit"></div></div></div>`).join('')).join('');
+    const EDGE = Array.from({ length: 20 }, (_, i) => `<i style="--z:${(i * 0.37).toFixed(2)};--b:${(0.8 + i * 0.012).toFixed(3)}"></i>`).join('');
+    return players.map((pl, pi) => Array.from({ length: 13 }, (_, k) => k + 1).map((n) => `<div class="peg" id="pg-${pi}-${n}" data-pi="${pi}" data-n="${n}" style="--c:${HEX[pl.color]};--hi:${TOPC[pl.color]};--lo:${DARKC[pl.color]};--top:${PEGTOP[pl.color]};--rim:${PEGRIM[pl.color]};--num:${PEGNUM[pl.color]}">
+      <div class="sc"><div class="shadow"></div><div class="halo"></div><div class="stage"><div class="tilt"><div class="edge">${EDGE}</div><div class="face"><b class="${n > 9 ? 'two' : ''}">${n}</b></div></div></div><div class="hit"></div></div></div>`).join('')).join('');
   }
   function fitBoard() {
     const w = $('#boardWrap').clientWidth;
@@ -2407,7 +2410,7 @@ const SY = (() => {
       const d10 = SY.isDom(s, pi, 10), d11 = SY.isDom(s, pi, 11);
       const chips = Array.from({ length: 13 }, (_, k) => k + 1).map((n) => {
         const p = s.pos[pi][n - 1], cls = [(n === 6 || n === 9) ? 'w' : '', SY.isDom(s, pi, n) ? 'dom' : '', p === SY.HOME[pi][n] ? 'home' : ''].join(' ').trim();
-        return `<span class="${cls}" style="--c:${HEX[pl.color]};--hi:${TOPC[pl.color]};--lo:${DARKC[pl.color]}" title="Piece ${n}">${n}</span>`;
+        return `<span class="${cls}" style="--top:${PEGTOP[pl.color]};--rim:${PEGRIM[pl.color]};--num:${PEGNUM[pl.color]}" title="Piece ${n}">${n}</span>`;
       }).join('');
       return `<div class="pl${pi === s.turn && s.phase !== 'over' ? ' me' : ''}" style="--c:${HEX[pl.color]}"><b>${esc(pl.name)}${app.online && app.online.pid === pi ? ' (you)' : ''}</b>
         <div class="score"><b>${dom}</b><small>OF 7</small></div>
@@ -2597,7 +2600,7 @@ const SY = (() => {
     <h4 class="rh">Goal</h4><ul class="rule-list">
       <li><b>Dominate</b> a position by landing your piece on the <b>opponent’s position with the same number</b> (your 7 on their 7). Nothing is ever captured – control is what counts.</li>
       <li><b>Win</b> by dominating <b>7</b> opponent positions, or <b>both</b> opponent Safe spots (10 and 11). In a <b>timed</b> match the most dominated positions wins when the clock ends.</li></ul>
-    <h4 class="rh">Setup</h4><ul class="rule-list"><li>Blue plays the <b>orange</b> half, Red the <b>grey</b> half. Each player has 13 pieces that start on their own numbered positions. You move to an <b>empty</b> position only.</li></ul>
+    <h4 class="rh">Setup</h4><ul class="rule-list"><li>Silver pieces play the <b>orange</b> half, orange pieces the <b>grey</b> half. Each player has 13 pieces that start on their own numbered positions. You move to an <b>empty</b> position only.</li></ul>
     <h4 class="rh">How pieces move</h4><ul class="rule-list">
       <li>Every piece can <b>step</b> diagonally to a neighbouring empty position.</li>
       <li>To <b>skip</b>, jump diagonally over an adjacent piece (yours or the opponent’s) onto the empty position just beyond it.</li>
@@ -2939,11 +2942,13 @@ const SY = (() => {
 
   /* ---- home page: the real board with every peg standing on its starting position ---- */
   function bgBoardSVG() {
-    let h = BOARD.svg(false) + `<defs>${E.COLORS.map((c, i) => `<radialGradient id="bgp${i}" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="${TOPC[c]}"/><stop offset=".55" stop-color="${HEX[c]}"/><stop offset="1" stop-color="${DARKC[c]}"/></radialGradient>`).join('')}</defs>`;
+    let h = BOARD.svg(false);
     for (let pi = 0; pi < 2; pi++) for (let n = 1; n <= 13; n++) {
       const p = POS[SY.HOME[pi][n]], col = E.COLORS[pi], rot = pi === 0 ? 180 : 0;
-      h += `<g class="bgpeg" style="animation-delay:${((n * 0.37 + pi * 0.9) % 3.4).toFixed(2)}s"><g transform="translate(${p.x} ${p.y}) scale(.775)"><ellipse cx=".7" cy="1.5" rx="4" ry="3.6" fill="rgba(0,0,0,.45)"/><circle cy="1.1" r="3.9" fill="${DARKC[col]}"/><circle r="3.9" fill="url(#bgp${pi})" stroke="rgba(255,255,255,.35)" stroke-width=".25"/>
-        <text transform="rotate(${rot})" y="${n > 9 ? 1.3 : 1.55}" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="900" font-size="${n > 9 ? 3.7 : 4.4}" fill="${n === 6 || n === 9 ? '#fff' : '#ffd21a'}" stroke="rgba(0,0,0,.35)" stroke-width=".15" paint-order="stroke">${n}</text></g></g>`;
+      h += `<g class="bgpeg" style="animation-delay:${((n * 0.37 + pi * 0.9) % 3.4).toFixed(2)}s"><g transform="translate(${p.x} ${p.y}) scale(.775)">
+        <ellipse cx="-1.6" cy="-.2" rx="3.3" ry="3" fill="rgba(0,0,0,.35)"/><circle cy="1.1" r="3.2" fill="${DARKC[col]}"/><circle cy=".5" r="3.2" fill="${TOPC[col]}"/>
+        <circle r="3.2" fill="${PEGTOP[col]}" stroke="${PEGRIM[col]}" stroke-width=".45"/>
+        <text transform="rotate(${rot})" y="${n > 9 ? 1.1 : 1.35}" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="${n > 9 ? 3.2 : 3.9}" fill="${PEGNUM[col]}">${n}</text></g></g>`;
     }
     return h;
   }
