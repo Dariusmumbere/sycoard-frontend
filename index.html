@@ -510,7 +510,12 @@ body.nohl .peg.can .halo{display:none}
 .peg .face b.w{color:#fff}
 .peg .face b.two{font-size:calc(var(--u,5px) * 3.1)}
 .peg .hit{width:calc(var(--d) * 1.1);height:calc(var(--d) * 1.1);left:calc(var(--d) * -.55);top:calc(var(--d) * -.55);pointer-events:none;cursor:default}
-.peg.can .hit{pointer-events:auto;cursor:pointer}
+.peg.can .hit{pointer-events:auto;cursor:grab;touch-action:none}
+.peg.drag{transition:none!important;z-index:999!important}
+.peg.drag .sc{transform:scale(1.22) translateY(calc(var(--u,5px) * -1.6))!important}
+.peg.drag .hit{cursor:grabbing}
+.peg.drag .shadow{opacity:.35;transform:translate(calc(var(--u,5px) * .8),calc(var(--u,5px) * 1.6))}
+#hlg .hl-dg.over .hl-dest{fill:rgba(255,255,255,.38);stroke-width:1.5;animation:none}
 .peg .halo{display:none;width:calc(var(--d) * 1.32);height:calc(var(--d) * 1.32);left:calc(var(--d) * -.66);top:calc(var(--d) * -.66);border:calc(var(--u,5px) * .24) dashed #fff;box-shadow:0 0 calc(var(--u,5px) * 1.2) rgba(255,255,255,.7)}
 .peg.can .halo{display:block;animation:haloSpin 3s linear infinite}
 .peg.sel .halo{display:block;border-style:solid;border-color:#fff;animation:none;box-shadow:0 0 calc(var(--u,5px) * 1.6) #fff}
@@ -1308,7 +1313,7 @@ const SY = (() => {
     app.session = { cfg, state };
     app.log = []; app.busy = false; app.loop++; app.sel = null; app.hint = null;
     $('#pegs').innerHTML = pegsHTML(state.players);
-    $$('.peg', $('#pegs')).forEach((el) => el.addEventListener('click', onPegClick));
+    $$('.peg', $('#pegs')).forEach((el) => el.addEventListener('pointerdown', onPegDown));
     $('#log').innerHTML = '';
     renderBoard(); syncView(); layout(); renderAll();
     go('game'); fitBoard();
@@ -1388,11 +1393,11 @@ const SY = (() => {
     if (o && o.pid !== s.turn) { st.innerHTML = `Waiting for ${esc(p.name)}…<small>They are choosing a move.</small>`; return; }
     if (app.sel) {
       const k = app.sel.dests.size;
-      st.innerHTML = `Piece <b>${app.sel.n}</b> selected<small>${k ? 'Tap a highlighted position to move. ' : ''}${k ? '' : 'This piece has no legal move right now – pick another. '}Its goal is the gold dashed spot.</small>`;
+      st.innerHTML = `Piece <b>${app.sel.n}</b> selected<small>${k ? 'Slide it onto a highlighted position, or tap the position. ' : ''}${k ? '' : 'This piece has no legal move right now – pick another. '}Its goal is the gold dashed spot.</small>`;
       c.innerHTML = '<button class="mini2" id="cancelSel">Cancel</button>';
       $('#cancelSel').onclick = () => { app.sel = null; renderControls(); };
     } else {
-      st.innerHTML = `${o ? 'Your move' : esc(p.name) + ', your move'}<small>Tap one of your ${CNAME[p.color].toLowerCase()} pieces, then a highlighted position.</small>`;
+      st.innerHTML = `${o ? 'Your move' : esc(p.name) + ', your move'}<small>Press one of your ${CNAME[p.color].toLowerCase()} pieces and slide it to where you want it – or tap the piece, then a highlighted position.</small>`;
     }
     if (!o && p.type !== 'ai') c.innerHTML += '<button class="mini2" id="hintBtn">💡 Hint</button>';
     const hb = $('#hintBtn'); if (hb) hb.onclick = giveHint;
@@ -1429,13 +1434,54 @@ const SY = (() => {
   });
   $('#board').addEventListener('mouseleave', () => { const pl = $('#hlpath'); if (pl) pl.setAttribute('points', ''); });
 
-  function onPegClick(e) {
-    if (!actorHuman()) return;
+  /* ---- slide a piece: press it, drag it onto a highlighted position, let go (a plain tap still selects) ---- */
+  let drag = null;
+  const boardPt = (e) => { const r = $('#boardWrap').getBoundingClientRect(), u = r.width / 120; return [(e.clientX - r.left) / u - 10, (e.clientY - r.top) / u - 10]; };
+  function dropTarget(x, y) {
+    if (!app.sel) return -1;
+    let best = -1, bd = 7.5;
+    app.sel.dests.forEach((r, to) => { const [dx, dy] = P(to), d = Math.hypot(dx - x, dy - y); if (d < bd) { bd = d; best = to; } });
+    return best;
+  }
+  function markOver(to) { $$('#hlg .hl-dg').forEach((g) => g.classList.toggle('over', +g.dataset.to === to)); }
+  function onPegDown(e) {
+    if (!actorHuman() || (e.button !== undefined && e.button > 0)) return;
     const el = e.currentTarget, pi = +el.dataset.pi, n = +el.dataset.n, s = app.session.state;
     if (pi !== s.turn) return;
-    if (app.sel && app.sel.pi === pi && app.sel.n === n) { app.sel = null; renderControls(); return; }
-    selectPiece(pi, n);
+    e.preventDefault();
+    app.dropped = null;
+    const wasSel = !!(app.sel && app.sel.pi === pi && app.sel.n === n);
+    if (!wasSel) selectPiece(pi, n);
+    drag = { el, pi, n, id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, wasSel, over: -1 };
   }
+  window.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
+    if (!actorHuman()) { cancelDrag(); return; }
+    e.preventDefault();
+    drag.moved = true; drag.el.classList.add('drag');
+    const [x, y] = boardPt(e);
+    drag.el.style.setProperty('--x', x); drag.el.style.setProperty('--y', y);
+    const to = dropTarget(x, y);
+    if (to !== drag.over) { drag.over = to; markOver(to); }
+  }, { passive: false });
+  function cancelDrag() { if (!drag) return; drag.el.classList.remove('drag'); markOver(-1); drag = null; layout(); }
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null; d.el.classList.remove('drag'); markOver(-1);
+    if (!d.moved) {                                     // plain tap: toggle the selection like before
+      if (d.wasSel) { app.sel = null; renderControls(); }
+      return;
+    }
+    const [x, y] = boardPt(e), to = actorHuman() ? dropTarget(x, y) : -1;
+    if (to >= 0 && app.sel && app.sel.pi === d.pi && app.sel.n === d.n) {
+      app.dropped = keyOf(d.pi, d.n);                   // the piece is already there: don't replay the hop animation
+      app.view[keyOf(d.pi, d.n)].p = to; layout();
+      dispatch({ type: 'move', n: d.n, to });
+    } else layout();                                    // not a legal spot: the piece slides back home
+  }
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', (e) => { if (drag && e.pointerId === drag.id) cancelDrag(); });
   function selectPiece(pi, n) {
     const s = app.session.state;
     const dests = SY.reach(SY.occOf(s), pi, n, s.pos[pi][n - 1]);
@@ -1494,9 +1540,13 @@ const SY = (() => {
       const key = keyOf(e.pi, e.n), col = e.pi !== undefined && e.pi >= 0 ? HEX[app.session.state.players[e.pi].color] : '#fff';
       switch (e.t) {
         case 'move': {
-          const el = $('#pg-' + e.pi + '-' + e.n); if (el) el.classList.add('hop');
-          for (const p of e.path.slice(1)) { app.view[key].p = p; layout(); sfx(e.over.length ? 'jump' : 'move'); await sleep(e.path.length > 3 ? 190 : 230); }
-          if (el) el.classList.remove('hop');
+          const el = $('#pg-' + e.pi + '-' + e.n);
+          if (app.dropped === key) { app.dropped = null; app.view[key].p = e.to; layout(); sfx(e.over.length ? 'jump' : 'move'); }
+          else {
+            if (el) el.classList.add('hop');
+            for (const p of e.path.slice(1)) { app.view[key].p = p; layout(); sfx(e.over.length ? 'jump' : 'move'); await sleep(e.path.length > 3 ? 190 : 230); }
+            if (el) el.classList.remove('hop');
+          }
           const sk = e.over.length ? ` skipping ${e.over.map((o) => `<b style="color:${LIGHT[app.session.state.players[o.pi].color]}">${o.n}</b>`).join(' &amp; ')}` : '';
           pushLog(`${nm(e.pi)} moved piece <b>${e.n}</b>${sk}`); await sleep(160); break;
         }
@@ -1784,7 +1834,7 @@ const SY = (() => {
         else if (o.ws && o.ws.readyState === 1) setConn('');
         break;
       }
-      case 'reject': o.sent = false; if (m.reason === 'seq') olResync(); else { if (m.reason === 'time') toast('Time is up'); renderControls(); } break;
+      case 'reject': o.sent = false; app.dropped = null; if (app.session) { syncView(); layout(); } if (m.reason === 'seq') olResync(); else { if (m.reason === 'time') toast('Time is up'); renderControls(); } break;
       case 'left': case 'forfeit': {
         const over = app.session && app.session.state && app.session.state.phase === 'over';
         if (over) break;
