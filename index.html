@@ -1599,7 +1599,7 @@ const SY = (() => {
      both clients, so both boards stay identical. Offline modes never touch this.
      =================================================================== */
   const API_BASE = (() => {
-    let u = window.SYCOARD_API_URL || '';
+    let u = window.SYCOARD_API_URL || 'https://sycoard-backend.onrender.com';
     try {
       const q = new URLSearchParams(location.search).get('api');
       if (q) localStorage.setItem('sycoard_api', q);
