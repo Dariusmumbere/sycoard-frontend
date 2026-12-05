@@ -774,7 +774,7 @@ const BOARD = (() => {
   }
   const circ = (p, orient) => {
     const rot = p.side === 'O' ? 180 : 0, big = p.n >= 10;
-    const col = p.side === 'O' ? OD : GD, dk = p.side === 'O' ? '#b35a0c' : '#6d6874';
+    const col = '#111111', dk = '#000000';                // every position number is black
     return `<g transform="translate(${p.x} ${p.y})"><circle r="4.35" fill="#141211"/><circle r="3.55" fill="url(#numfill)"/>
       <text transform="rotate(${rot})" y="${big ? 1.7 : 2.05}" text-anchor="middle" font-family="Montserrat,'Arial Rounded MT Bold',Arial,sans-serif" font-weight="800" font-size="${big ? 4.7 : 5.5}" letter-spacing="${big ? -.25 : 0}" fill="${col}" stroke="${dk}" stroke-width=".22" paint-order="stroke">${p.n}</text></g>`;
   };
