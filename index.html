@@ -871,6 +871,7 @@ const SY = (() => {
       const o = out.get(pos);
       if (!o || o.path.length > path.length) out.set(pos, { path: path.slice(), over: over.slice() });
     };
+    const from0 = from;
     const rec = (pos, jumps, jsp, bonusUsed, path, over, first) => {
       const dirs = first && GREEN_DIR[pos] !== undefined ? [GREEN_DIR[pos]] : [0, 1, 2, 3];
       for (const d of dirs) {
@@ -881,7 +882,14 @@ const SY = (() => {
           else if (R.sp && jsp && !bonusUsed) put(m, path.concat(m), over);
           continue;
         }
-        const l = LN[pos][d]; if (l < 0 || occ[l] >= 0) continue;
+        const l = LN[pos][d];
+        if (l >= 0 && occ[l] >= 0 && jumps === 0 && !R.own) {          // two pieces side by side: leap over both onto the empty spot beyond
+          const l3 = NB[l][d], v2 = occ[l];
+          const prot = (cell, vv) => cell === CENTER && ((vv / 14) | 0) !== pid && vv % 14 === n && (n === 1 || n === 3 || n === 4);
+          if (l3 >= 0 && occ[l3] < 0 && !prot(m, v) && !prot(l, v2)) put(l3, [from0, l3], [m, l]);
+          continue;
+        }
+        if (l < 0 || occ[l] >= 0) continue;
         const yp = (v / 14) | 0, yn = v % 14;
         if (R.own && yp !== pid) continue;
         if (m === CENTER && yp !== pid && yn === n && (yn === 1 || yn === 3 || yn === 4)) continue; // centre spot protection
@@ -1592,6 +1600,7 @@ const SY = (() => {
       <li><b>6</b> – skip one piece of its own colour only (or step).</li>
       <li><b>12</b> – skip up to two pieces of its own colour (or step).</li>
       <li><b>13</b> – skip up to any two pieces.</li>
+      <li>Any piece that may skip one piece of any colour (all except 6 and 12) may also leap over <b>two pieces standing side by side</b> in one move, if the spot just beyond them is empty.</li>
       <li><b>8</b> – skip any one piece, or two if the second is a <b>2</b>. After skipping a 2 it gains power: one more skip or one step.</li>
       <li><b>9</b> – same as 8, but with the <b>5</b>.</li></ul>
     <h4 class="rh">Special spots</h4><ul class="rule-list">
