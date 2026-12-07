@@ -839,7 +839,7 @@ const BOARD = (() => {
 const SY = (() => {
   const POS = BOARD.POS, N = POS.length, CENTER = 15;
   const byCR = {}; POS.forEach((p) => { byCR[p.c + ',' + p.r] = p.id; });
-  const DIRS = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+  const DIRS = [[1, 1], [1, -1], [-1, 1], [-1, -1], [2, 0], [-2, 0], [0, 2], [0, -2]];   // four diagonals + sideways / up / down to the next position in the row or column
   const NB = [], LN = [];
   POS.forEach((p) => {
     NB[p.id] = []; LN[p.id] = [];
@@ -873,7 +873,7 @@ const SY = (() => {
     };
     const from0 = from;
     const rec = (pos, jumps, jsp, bonusUsed, path, over, first) => {
-      const dirs = first && GREEN_DIR[pos] !== undefined ? [GREEN_DIR[pos]] : [0, 1, 2, 3];
+      const dirs = first && GREEN_DIR[pos] !== undefined ? [GREEN_DIR[pos]] : [0, 1, 2, 3, 4, 5, 6, 7];
       for (const d of dirs) {
         const m = NB[pos][d]; if (m < 0) continue;
         const v = occ[m];
@@ -1594,8 +1594,8 @@ const SY = (() => {
       <li><b>Win</b> by dominating <b>7</b> opponent positions, or <b>both</b> opponent Safe spots (10 and 11). In a <b>timed</b> match the most dominated positions wins when the clock ends.</li></ul>
     <h4 class="rh">Setup</h4><ul class="rule-list"><li>Blue plays the <b>orange</b> half, Red the <b>grey</b> half. Each player has 13 pieces that start on their own numbered positions. You move to an <b>empty</b> position only.</li></ul>
     <h4 class="rh">How pieces move</h4><ul class="rule-list">
-      <li>Every piece can <b>step</b> diagonally to a neighbouring empty position.</li>
-      <li>To <b>skip</b>, jump diagonally over an adjacent piece (yours or the opponent’s) onto the empty position just beyond it.</li>
+      <li>Every piece can <b>step</b> to a neighbouring empty position – diagonally, sideways (left / right) or straight up / down to the next position.</li>
+      <li>To <b>skip</b>, jump (in any of those directions) over an adjacent piece (yours or the opponent’s) onto the empty position just beyond it.</li>
       <li><b>1 2 3 4 5 7 10 11</b> – skip any one piece.</li>
       <li><b>6</b> – skip one piece of its own colour only (or step).</li>
       <li><b>12</b> – skip up to two pieces of its own colour (or step).</li>
