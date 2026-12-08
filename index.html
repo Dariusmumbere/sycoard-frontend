@@ -299,12 +299,6 @@ input{font:inherit}
 #hlg .hl-tray{animation:hlTray 1.3s ease-in-out infinite alternate}
 @keyframes hlDest{from{transform:scale(.82);opacity:.55}to{transform:scale(1.12);opacity:1}}
 @keyframes hlTray{from{stroke-opacity:.35}to{stroke-opacity:1}}
-body.nohl #hlg{display:none}
-body.nohl .tok.can .halo{display:none}
-body.nohl .cu.can,body.nohl #potg.can,body.nohl .slot.can{animation:none;filter:none}
-body.nohl .slot.can{stroke:none}
-body.nohl .pl.me{background:rgba(0,0,0,.42);border-color:rgba(255,255,255,.18);box-shadow:none}
-body.nohl .coinhint{display:none}
 .opt .i{display:grid;place-items:center;min-width:28px}
 
 /* ---------- SCREEN 5 : results ---------- */
@@ -488,8 +482,10 @@ body.olive .ol-dock{display:flex}
 #hlg .hl-hint{fill:rgba(255,211,77,.25);stroke:#ffd34d;stroke-width:1.1}
 #hlg .hl-path{fill:none;stroke-width:.7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1.2;opacity:.9;pointer-events:none}
 #hlg .hl-hit{fill:transparent;cursor:pointer}
-body.nohl #hlg .hl-dest,body.nohl #hlg .hl-target,body.nohl #hlg .hl-hint,body.nohl #hlg .hl-path,body.nohl #hlg .hl-last,body.nohl #hlg .hl-jump{opacity:0;animation:none}
-body.nohl .peg.can .halo{display:none}
+body.nohl-move #hlg .hl-dest,body.nohl-move #hlg .hl-target,body.nohl-move #hlg .hl-hint,body.nohl-move #hlg .hl-path,body.nohl-move #hlg .hl-jump{opacity:0;animation:none}
+body.nohl-dom .peg.dom .halo{display:none}
+#hlg .hl-danger{fill:rgba(224,41,46,.2);stroke:#ff4d52;stroke-width:.95;stroke-dasharray:1.3 .9;animation:dangerPulse .9s ease-in-out infinite alternate}
+@keyframes dangerPulse{from{stroke-opacity:.35;fill-opacity:.4}to{stroke-opacity:1;fill-opacity:1}}
 /* pegs */
 .pegs{position:absolute;inset:0;pointer-events:none;isolation:isolate}
 .peg{--d:calc(var(--u,5px) * 7.7);position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;
@@ -517,7 +513,7 @@ body.nohl .peg.can .halo{display:none}
 .peg.drag .shadow{opacity:.35;transform:translate(calc(var(--u,5px) * .8),calc(var(--u,5px) * 1.6))}
 #hlg .hl-dg.over .hl-dest{fill:rgba(255,255,255,.38);stroke-width:1.5;animation:none}
 .peg .halo{display:none;width:calc(var(--d) * 1.32);height:calc(var(--d) * 1.32);left:calc(var(--d) * -.66);top:calc(var(--d) * -.66);border:calc(var(--u,5px) * .24) dashed #fff;box-shadow:0 0 calc(var(--u,5px) * 1.2) rgba(255,255,255,.7)}
-.peg.can .halo{display:block;animation:haloSpin 3s linear infinite}
+.peg.mv .halo{display:block;animation:haloSpin 3s linear infinite}
 .peg.sel .halo{display:block;border-style:solid;border-color:#fff;animation:none;box-shadow:0 0 calc(var(--u,5px) * 1.6) #fff}
 .peg.dom .halo{display:block;border:calc(var(--u,5px) * .3) solid #ffd34d;box-shadow:0 0 calc(var(--u,5px) * 1.8) rgba(255,200,40,.95);animation:domPulse 1.6s ease-in-out infinite alternate}
 @keyframes domPulse{from{opacity:.55}to{opacity:1}}
@@ -531,6 +527,17 @@ body.nohl .peg.can .halo{display:none}
 .dock{display:block;margin-top:12px}
 .dock .panel{width:100%;margin:0;padding:14px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .dock .status{flex:1;min-width:180px}
+.gactions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.gactions.off{display:none}
+.gactions button{padding:13px 6px;border-radius:16px;font-weight:800;font-size:13px;letter-spacing:.05em;text-transform:uppercase;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.5);transition:.16s}
+.gactions button:hover:not(:disabled){background:var(--btn);transform:translateY(-2px)}
+.gactions button:disabled{opacity:.35;cursor:default}
+.lvls{display:grid;gap:8px}
+.lv{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 20px;border-radius:999px;font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);transition:.16s}
+.lv small{font-weight:700;font-size:11px;letter-spacing:.05em;opacity:.85;text-align:right}
+.lv:hover{border-color:#fff}
+.lv.on{background:var(--btn);border-color:#fff;box-shadow:0 0 18px rgba(154,134,230,.7)}
+.lv.lock{opacity:.5}
 .dock #controls{margin:0;display:flex;gap:8px;flex-wrap:wrap}
 .dock #controls .mini2{padding:10px 16px;border-radius:16px;font-weight:800;font-size:13px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.5);transition:.16s}
 .dock #controls .mini2:hover{background:var(--btn);transform:translateY(-2px)}
@@ -651,6 +658,7 @@ window.SYCOARD_YOUTUBE_URL = 'https://youtube.com/@sycoard?si=Dykh6aNRLZcDVpBE';
           </div>
           <div class="dock">
             <div class="panel glass"><div class="status" id="status"></div><div id="controls"></div></div>
+            <div class="gactions" id="gActions"><button type="button" id="gRestart">↻ Restart</button><button type="button" id="gUndo">↶ Undo</button><button type="button" id="gHint">💡 Hint</button></div>
           </div>
         </div>
       </div>
@@ -987,15 +995,25 @@ const SY = (() => {
     }
     return sc;
   }
+  const LEVELS = {                                  // beginner -> legend: how often a random move is played, how deep it looks, thinking time
+    beginner:     { rand: .6, depth: 1, budget: 300,  noise: 6 },
+    intermediate: { rand: .2, depth: 1, budget: 400,  noise: 3 },
+    advanced:     { rand: 0,  depth: 2, budget: 600,  noise: 1.2 },
+    expert:       { rand: 0,  depth: 3, budget: 900,  noise: .8 },
+    master:       { rand: 0,  depth: 4, budget: 1300, noise: .4 },
+    legend:       { rand: 0,  depth: 5, budget: 1800, noise: .1 },
+  };
+  const LEGACY_LV = { easy: 'beginner', medium: 'intermediate', hard: 'advanced' };
   function chooseMove(state, level, rnd) {
     rnd = rnd || Math.random;
     const me = state.turn, ms = legal(state, me);
     if (!ms.length) return null;
     // immediate wins first
     for (const m of ms) { const r = apply(state, { type: 'move', n: m.n, to: m.to }); if (r.state.phase === 'over' && r.state.winner === me) return m; }
-    if (level === 'easy' && rnd() < 0.55) return ms[(rnd() * ms.length) | 0];
-    const depth = level === 'hard' ? 3 : level === 'medium' ? 2 : 1;
-    const t0 = Date.now(), budget = level === 'hard' ? 900 : 500;
+    const L = LEVELS[LEGACY_LV[level] || level] || LEVELS.intermediate;
+    if (L.rand && rnd() < L.rand) return ms[(rnd() * ms.length) | 0];
+    const depth = L.depth;
+    const t0 = Date.now(), budget = L.budget;
     const search = (s, d, alpha, beta) => {
       if (s.phase === 'over') return s.winner === me ? 10000 + d : s.winner === -1 ? 0 : -10000 - d;
       if (d === 0 || Date.now() - t0 > budget) return evalState(s, me);
@@ -1018,7 +1036,7 @@ const SY = (() => {
     rootScored.forEach((c) => { c.e = evalState(c.r.state, me); });
     rootScored.sort((x, y) => y.e - x.e);
     for (const c of rootScored.slice(0, 22)) {
-      const v = (depth > 1 ? search(c.r.state, depth - 1, -Infinity, Infinity) : c.e) + rnd() * (level === 'easy' ? 6 : 1.2);
+      const v = (depth > 1 ? search(c.r.state, depth - 1, -Infinity, Infinity) : c.e) + rnd() * L.noise;
       if (v > bestV + 1e-9) { bestV = v; bests = [c.m]; } else if (Math.abs(v - bestV) < 1e-9) bests.push(c.m);
     }
     return bests[(rnd() * bests.length) | 0];
@@ -1042,7 +1060,11 @@ const SY = (() => {
   const TOPC = { blue: '#4b8cff', red: '#ff5a5e' };
   const CNAME = { blue: 'Blue', red: 'Red' };
   const SIDE = { blue: 'Orange side', red: 'Grey side' };
-  const DIFF = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+  const DIFF = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced', expert: 'Expert', master: 'Master', legend: 'Legend' };
+  const DIFF_KEYS = Object.keys(DIFF), UNLOCK_WINS = 5;             // win a level 5 times and the next level opens
+  const LEGACY = { easy: 'beginner', medium: 'intermediate', hard: 'advanced' };
+  const levelWins = (d) => { try { return loadStats().ai[d].w; } catch (e) { return 0; } };
+  const levelOpen = (d) => { const i = DIFF_KEYS.indexOf(d); return i <= 0 || levelWins(DIFF_KEYS[i - 1]) >= UNLOCK_WINS; };
   const MATCH = { first7: 'Race to 7', t15: 'Timed · 15 min', t20: 'Timed · 20 min' };
   const fmtClock = (sec) => { sec = Math.max(0, Math.ceil(sec)); return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); };
 
@@ -1055,9 +1077,10 @@ const SY = (() => {
   const modeTint = (k) => `color-mix(in srgb,${({ computer: '#2b7de9', two: '#e0292e', online: '#9a86e6' })[k] || '#9a86e6'} 42%,#fff)`;
   const MODE_TXT = { computer: 'Play against the computer', two: 'Two friends, one device', online: 'Play a friend on another device' };
   const personSVG = (x, k) => `<g transform="translate(${x} 40) scale(${k})"><circle cx="0" cy="-12" r="9"/><path d="M-17 22Q-17 1 0 1Q17 1 17 22Z"/></g>`;
+  const SITTER = '<circle cx="22" cy="17" r="9"/><path d="M9 52C7 33 13 27 22 27C30 27 35 32 35 43L46 47V53L31 52L30 58H11Z"/><rect x="6" y="58" width="30" height="16" rx="7"/>';
   const MODE_SVG = {
     computer: `<svg viewBox="0 0 100 80" aria-hidden="true"><g fill="currentColor"><rect x="45" y="2" width="10" height="9" rx="2"/><circle cx="50" cy="4" r="5"/><rect x="22" y="12" width="56" height="44" rx="13"/><rect x="12" y="26" width="8" height="16" rx="3"/><rect x="80" y="26" width="8" height="16" rx="3"/><rect x="30" y="60" width="40" height="18" rx="7"/></g><g fill="#0b0b14"><circle cx="38" cy="32" r="6.5"/><circle cx="62" cy="32" r="6.5"/><rect x="36" y="44" width="28" height="5" rx="2.5"/></g></svg>`,
-    two: `<svg viewBox="0 0 100 80" aria-hidden="true"><g fill="currentColor">${personSVG(30, 1.25)}${personSVG(70, 1.25)}</g></svg>`,
+    two: `<svg viewBox="0 0 100 80" aria-hidden="true"><g fill="currentColor">${SITTER}<g transform="translate(100 0) scale(-1 1)">${SITTER}</g><rect x="40" y="44" width="20" height="4" rx="1.5"/><rect x="48" y="48" width="4" height="19" rx="1.5"/><rect x="41" y="66" width="18" height="4" rx="2"/><rect x="44" y="38" width="12" height="6" rx="1"/></g></svg>`,
     online: `<svg viewBox="0 0 100 80" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><circle cx="50" cy="40" r="32"/><ellipse cx="50" cy="40" rx="14" ry="32"/><path d="M18 28H82M18 52H82M50 8V72"/></g></svg>`,
   };
 
@@ -1148,13 +1171,14 @@ const SY = (() => {
   function ensureSetup(mode) {
     if (!app.setups[mode]) {
       const prev = Object.values(app.setups)[0];
-      app.setups[mode] = { names: prev ? prev.names.slice(0, 2) : ['Player 1', 'Player 2'], flags: ['', ''], colors: ['red', 'blue'], difficulty: 'medium', first: 'random', match: 'first7', view: 'fixed' };
+      app.setups[mode] = { names: prev ? prev.names.slice(0, 2) : ['Player 1', 'Player 2'], flags: ['', ''], colors: ['red', 'blue'], difficulty: 'beginner', first: 'random', match: 'first7', view: 'fixed' };
     }
     const s = app.setups[mode];
     if (!Array.isArray(s.names) || s.names.length < 2) s.names = ['Player 1', 'Player 2'];
     if (!Array.isArray(s.flags)) s.flags = ['', ''];
     if (!Array.isArray(s.colors) || s.colors.length !== 2 || s.colors[0] === s.colors[1] || !s.colors.every((c) => E.COLORS.includes(c))) s.colors = ['red', 'blue'];
-    if (!DIFF[s.difficulty]) s.difficulty = 'medium';
+    if (!DIFF[s.difficulty]) s.difficulty = LEGACY[s.difficulty] || 'beginner';
+    if (!levelOpen(s.difficulty)) s.difficulty = 'beginner';
     if (!MATCH[s.match]) s.match = 'first7';
     if (s.view !== 'follow') s.view = 'fixed';
     return s;
@@ -1188,7 +1212,11 @@ const SY = (() => {
     const mode = app.mode, s = ensureSetup(mode), seats = seatsOf(mode);
     let h = '';
     if (mode === 'computer') {
-      h += `<div class="row"><label>Computer level</label><div class="seg" id="diff">${Object.keys(DIFF).map((d) => `<button data-v="${d}" class="${s.difficulty === d ? 'on' : ''}">${DIFF[d]}</button>`).join('')}</div></div>`;
+      h += `<div class="row"><label>Computer level <span style="opacity:.7;text-transform:none;letter-spacing:0">· win a level ${UNLOCK_WINS} times to unlock the next</span></label><div class="lvls" id="diff">${DIFF_KEYS.slice().reverse().map((d) => {
+        const i = DIFF_KEYS.indexOf(d), open = levelOpen(d), w = levelWins(d), prev = DIFF_KEYS[i - 1];
+        const note = !open ? `🔒 Win ${DIFF[prev]} ${UNLOCK_WINS}×` : i === DIFF_KEYS.length - 1 ? 'Top level' : `${Math.min(w, UNLOCK_WINS)}/${UNLOCK_WINS} wins`;
+        return `<button data-v="${d}" class="lv${s.difficulty === d ? ' on' : ''}${open ? '' : ' lock'}"><span>${DIFF[d]}</span><small>${note}</small></button>`;
+      }).join('')}</div></div>`;
     }
     h += `<div class="row"><label>${mode === 'computer' ? 'You &amp; your opponent' : 'Players'} <span style="opacity:.7;text-transform:none;letter-spacing:0">· Blue plays the orange half, Red plays the grey half</span></label>`;
     seats.forEach((st) => {
@@ -1204,7 +1232,11 @@ const SY = (() => {
     $('#form').innerHTML = h;
 
     const again = () => { renderForm(); renderSummary(); };
-    if (mode === 'computer') $$('#diff button').forEach((b) => b.onclick = () => { s.difficulty = b.dataset.v; again(); });
+    if (mode === 'computer') $$('#diff button').forEach((b) => b.onclick = () => {
+      const d = b.dataset.v;
+      if (!levelOpen(d)) { const prev = DIFF_KEYS[DIFF_KEYS.indexOf(d) - 1]; toast(`Win ${DIFF[prev]} ${UNLOCK_WINS} times to unlock ${DIFF[d]} (${Math.min(levelWins(prev), UNLOCK_WINS)}/${UNLOCK_WINS})`); return; }
+      s.difficulty = d; again();
+    });
     $$('#match button').forEach((b) => b.onclick = () => { s.match = b.dataset.v; again(); });
     if (mode === 'two') $$('#viewseg button').forEach((b) => b.onclick = () => { s.view = b.dataset.v; again(); });
     $$('.name').forEach((inp) => inp.oninput = () => { s.names[+inp.dataset.i] = inp.value; renderSummary(); renderFirst(); });
@@ -1305,7 +1337,9 @@ const SY = (() => {
     beginSession(cfg, SY.initial(cfg));
   }
   function beginSession(cfg, state, resume) {
+    [cfg.players, state.players].forEach((arr) => (arr || []).forEach((p) => { if (p && p.difficulty && !DIFF[p.difficulty]) p.difficulty = LEGACY[p.difficulty] || 'intermediate'; }));
     app.session = { cfg, state };
+    app.hist = [];
     app.log = []; app.busy = false; app.loop++; app.sel = null; app.hint = null;
     $('#pegs').innerHTML = pegsHTML(state.players);
     $$('.peg', $('#pegs')).forEach((el) => el.addEventListener('pointerdown', onPegDown));
@@ -1369,12 +1403,13 @@ const SY = (() => {
     if (o) return !o.spectator && o.started && o.pid === s.turn && !o.sent && !o.pumping && !o.q.length;
     return s.players[s.turn].type !== 'ai';
   }
-  function renderControls() { renderControls0(); drawHl(); markPegs(); }
+  function renderControls() { renderControls0(); drawHl(); markPegs(); updateActions(); }
   function markPegs() {
-    const can = actorHuman(), s = app.session.state;
+    const can = actorHuman(), s = app.session.state, occ = SY.occOf(s);
     $$('.peg', $('#pegs')).forEach((el) => {
       const pi = +el.dataset.pi, n = +el.dataset.n;
       el.classList.toggle('can', can && pi === s.turn);
+      el.classList.toggle('mv', !!(can && pi === s.turn && prefs.hlMove && SY.reach(occ, pi, n, s.pos[pi][n - 1]).size > 0));
       el.classList.toggle('sel', !!(app.sel && app.sel.pi === pi && app.sel.n === n));
     });
   }
@@ -1394,15 +1429,24 @@ const SY = (() => {
     } else {
       st.innerHTML = `${o ? 'Your move' : esc(p.name) + ', your move'}<small>Press one of your ${CNAME[p.color].toLowerCase()} pieces and slide it to where you want it – or tap the piece, then a highlighted position.</small>`;
     }
-    if (!o && p.type !== 'ai') c.innerHTML += '<button class="mini2" id="hintBtn">💡 Hint</button>';
-    const hb = $('#hintBtn'); if (hb) hb.onclick = giveHint;
   }
 
   /* ---- highlights drawn inside the board svg ---- */
   function drawHl() {
     const g = $('#hlg'); if (!g || !app.session) return;
     const s = app.session.state; let h = '';
-    for (let pi = 0; pi < 2; pi++) for (let n = 1; n <= 13; n++) if (SY.isDom(s, pi, n)) { const [x, y] = P(SY.TARGET[pi][n]); h += `<circle class="hl-dom" cx="${x}" cy="${y}" r="5.2"/>`; }
+    if (prefs.hlDanger && s.phase !== 'over') {                       // my positions the opponent can dominate on their next move
+      const o = app.online;
+      const me = o ? (o.spectator ? -1 : o.pid) : app.mode === 'computer' ? s.players.findIndex((p) => p.type !== 'ai') : s.turn;
+      if (me >= 0) {
+        const opp = 1 - me, occ = SY.occOf(s);
+        for (let n = 1; n <= 13; n++) {
+          const tgt = SY.TARGET[opp][n], from = s.pos[opp][n - 1];
+          if (from !== tgt && SY.reach(occ, opp, n, from).has(tgt)) { const [x, y] = P(tgt); h += `<circle class="hl-danger" cx="${x}" cy="${y}" r="5.7"/>`; }
+        }
+      }
+    }
+    if (prefs.hlDom) for (let pi = 0; pi < 2; pi++) for (let n = 1; n <= 13; n++) if (SY.isDom(s, pi, n)) { const [x, y] = P(SY.TARGET[pi][n]); h += `<circle class="hl-dom" cx="${x}" cy="${y}" r="5.2"/>`; }
     if (s.last && s.phase !== 'over') { const [x1, y1] = P(s.last.from), [x2, y2] = P(s.last.to); h += `<circle class="hl-last" cx="${x1}" cy="${y1}" r="4.9"/><circle class="hl-last" cx="${x2}" cy="${y2}" r="5.4"/>`; }
     if (app.sel && actorHuman()) {
       const { pi, n, dests } = app.sel, col = LIGHT[s.players[pi].color], tgt = SY.TARGET[pi][n];
@@ -1484,9 +1528,33 @@ const SY = (() => {
     renderControls();
     if (!dests.size) toast('Piece ' + n + ' cannot move right now');
   }
+  /* ---- Restart · Undo · Hint (offline games only) ---- */
+  function undoIdx() {
+    const h = app.hist || [];
+    for (let i = h.length - 1; i >= 0; i--) if (h[i].players[h[i].turn].type !== 'ai') return i;   // back to the last position where a human was to move
+    return -1;
+  }
+  function updateActions() {
+    const box = $('#gActions'); if (!box || !app.session) return;
+    box.classList.toggle('off', !!app.online);
+    if (app.online) return;
+    const can = actorHuman();
+    $('#gUndo').disabled = !can || undoIdx() < 0;
+    $('#gHint').disabled = !can;
+    $('#gRestart').disabled = false;
+  }
+  function doUndo() {
+    const i = undoIdx(); if (i < 0 || !actorHuman() || app.online) return;
+    app.session.state = app.hist[i]; app.hist.length = i;
+    app.sel = null; app.hint = null; app.loop++; app.busy = false;
+    syncView(); renderAll(); pushLog('↶ Move undone'); loop();
+  }
+  $('#gUndo').onclick = doUndo;
+  $('#gHint').onclick = () => giveHint();
+  $('#gRestart').onclick = () => { if (app.online) return; modal('<h3>Restart this game?</h3><p>The current match is lost and a new one starts with the same setup.</p>', [{ label: 'Keep playing', dark: true }, { label: 'Restart', fn: () => startGame() }]); };
   function giveHint() {
     if (!actorHuman() || app.online) return;
-    const s = app.session.state, m = SY.chooseMove(s, 'medium'); if (!m) return;
+    const s = app.session.state, m = SY.chooseMove(s, 'advanced'); if (!m) return;
     app.hint = { pi: s.turn, n: m.n, to: m.to };
     selectPiece(s.turn, m.n);
     toast(`Hint: try moving piece ${m.n}`);
@@ -1498,6 +1566,7 @@ const SY = (() => {
     const my = app.loop, prev = app.session.state;
     const res = SY.apply(prev, action);
     if (res.error) { console.warn(res); return; }
+    (app.hist = app.hist || []).push(prev); if (app.hist.length > 300) app.hist.shift();
     app.sel = null; app.hint = null; app.busy = true; app.session.state = res.state; renderControls(); persist();
     await animate(res.events);
     if (my !== app.loop) return;
@@ -1578,7 +1647,7 @@ const SY = (() => {
   $('#gBack').onclick = () => modal('<h3>Leave this game?</h3><p>The current match will be lost. Your player setup is kept so you can start again.</p>',
     [{ label: 'Keep playing', dark: true }, { label: 'Leave game', fn: () => { app.loop++; app.busy = false; renderSetup(); go('setup'); } }]);
   $('#gSet').onclick = () => {
-    modal(`<h3>Quick settings</h3>${mini('music', 'Music')}${mini('sfx', 'Sound effects')}${mini('hl', 'Highlights')}<div class="lbl" style="margin:14px 0 6px;font-weight:800;letter-spacing:.1em;font-size:12px;opacity:.8">THEME</div>${themeBody()}`, [{ label: 'Done' }]);
+    modal(`<h3>Quick settings</h3>${mini('music', 'Music')}${mini('sfx', 'Sound effects')}${hlToggles()}<div class="lbl" style="margin:14px 0 6px;font-weight:800;letter-spacing:.1em;font-size:12px;opacity:.8">THEME</div>${themeBody()}`, [{ label: 'Done' }]);
   };
   $('#modal').addEventListener('click', (e) => { if (e.target.closest('#modal [data-t],#modal [data-theme]')) menuClick(e); });
   const RULES_HTML = `<h3>How to play SYCOARD</h3>
@@ -1608,11 +1677,16 @@ const SY = (() => {
     if (!(app.online && app.online.spectator)) recordResult(app.session.state);
     const s = app.session.state, w = s.winner >= 0 ? s.players[s.winner] : null;
     const a = SY.domCount(s, 0), b = SY.domCount(s, 1);
+    let lvNote = '';
+    if (!app.online && app.mode === 'computer' && w && w.type !== 'ai') {              // level progress: 5 wins opens the next level
+      const ai = s.players.find((p) => p.type === 'ai'), d = ai && ai.difficulty, i = DIFF_KEYS.indexOf(d), nxt = DIFF_KEYS[i + 1];
+      if (nxt) { const wins = levelWins(d); lvNote = wins === UNLOCK_WINS ? `🔓 ${DIFF[nxt]} unlocked!` : wins < UNLOCK_WINS ? `${DIFF[d]} wins: ${wins}/${UNLOCK_WINS} – ${UNLOCK_WINS - wins} more to unlock ${DIFF[nxt]}` : ''; }
+    }
     const why = { seven: 'by dominating 7 positions', safe: 'by dominating both Safe spots', time: 'when time ran out', blocked: 'when nobody could move' }[s.reason] || '';
     $('#resultsRoot').innerHTML = `
       <div style="padding-top:18px"><div class="trophy">${w ? '🏆' : '🤝'}</div>
       ${w ? `<div class="winner" style="--c:${HEX[w.color]}"><span>${esc(w.name)}</span> wins!</div><p class="sub" style="margin-top:6px">${CNAME[w.color]} won ${why} in ${s.moves} moves.</p>`
-          : `<div class="winner" style="--c:#b8a9ee"><span>Draw</span></div><p class="sub" style="margin-top:6px">Both players dominated ${a} position${a === 1 ? '' : 's'} when ${s.reason === 'time' ? 'time ran out' : 'nobody could move'}.</p>`}</div>
+          : `<div class="winner" style="--c:#b8a9ee"><span>Draw</span></div><p class="sub" style="margin-top:6px">Both players dominated ${a} position${a === 1 ? '' : 's'} when ${s.reason === 'time' ? 'time ran out' : 'nobody could move'}.</p>`}${lvNote ? `<p class="sub" style="margin-top:4px;font-weight:800;color:#ffd34d">${lvNote}</p>` : ''}</div>
       <div class="table glass">${s.players.map((pl, pi) => `<div class="r" style="--c:${HEX[pl.color]}"><div class="pos">${s.winner === pi ? '🥇' : (s.winner < 0 ? '🤝' : '🥈')}</div>
         <div class="nm"><i></i>${esc(pl.name)}<small>${CNAME[pl.color]} · ${SIDE[pl.color]} · ${s.jumps[pi]} pieces skipped</small></div>
         <div class="pr">${pi ? b : a} dominated${SY.safeWin(s, pi) ? ' · both Safe spots' : ''}</div></div>`).join('')}</div>
@@ -2190,8 +2264,8 @@ const SY = (() => {
   };
   const LANGS = [['en', 'English'], ['sw', 'Kiswahili'], ['lg', 'Luganda'], ['fr', 'Français']];
   const readJSON = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
-  const prefs = Object.assign({ music: false, sfx: true, theme: 'midnight', hl: true, lang: 'en' }, readJSON(PREF_KEY));
-  { const old = readJSON(PREF_KEY); if (old.hl === undefined && (old.hlTok === false && old.hlCoin === false)) prefs.hl = false; delete prefs.hlTok; delete prefs.hlCoin; }
+  const prefs = Object.assign({ music: false, sfx: true, theme: 'midnight', hlDanger: true, hlDom: true, hlMove: true, lang: 'en' }, readJSON(PREF_KEY));
+  { const old = readJSON(PREF_KEY); if (old.hl === false || (old.hl === undefined && old.hlTok === false && old.hlCoin === false)) { prefs.hlDanger = prefs.hlDom = prefs.hlMove = false; } delete prefs.hl; delete prefs.hlTok; delete prefs.hlCoin; }
   if (!THEMES[prefs.theme]) prefs.theme = 'midnight';
   const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} };
 
@@ -2199,7 +2273,8 @@ const SY = (() => {
     const r = document.documentElement.style, t = THEMES[prefs.theme].v;
     ['--bg-a', '--bg-b', '--bg-c', '--btn'].forEach((k) => r.removeProperty(k));
     if (t) { r.setProperty('--bg-a', t.a); r.setProperty('--bg-b', t.b); r.setProperty('--bg-c', t.c); r.setProperty('--btn', t.btn); }
-    document.body.classList.toggle('nohl', !prefs.hl);
+    document.body.classList.toggle('nohl-dom', !prefs.hlDom);
+    document.body.classList.toggle('nohl-move', !prefs.hlMove);
   }
 
   /* ---- background music: plays ordinary.mp3 (looped) while the Music switch is on ---- */
@@ -2219,7 +2294,7 @@ const SY = (() => {
   }
   document.addEventListener('visibilitychange', musicSync);
   document.addEventListener('pointerdown', () => { if (prefs.music && (!music.el || music.el.paused)) musicSync(); }, true);
-  function setPref(k, v) { prefs[k] = v; savePrefs(); applyPrefs(); if (k === 'music') musicSync(); }
+  function setPref(k, v) { prefs[k] = v; savePrefs(); applyPrefs(); if (k === 'music') musicSync(); if (/^hl/.test(k) && app.session && app.screen === 'game') renderControls(); }
 
   /* ---- local leader board (stored on this device) ---- */
   function loadStats() {
@@ -2263,7 +2338,8 @@ const SY = (() => {
 
   const themeBody = () => `<div class="chips">${Object.keys(THEMES).map((k) => `<button class="chip${prefs.theme === k ? ' on' : ''}" data-theme="${k}"><i style="background:${THEMES[k].g}"></i>${THEMES[k].name}</button>`).join('')}</div><p class="note">Changes the background and button colours.</p>`;
   const langBody = () => `<div class="chips">${LANGS.map(([k, n]) => `<button class="chip${prefs.lang === k ? ' on' : ''}" data-lang="${k}">${n}${k === 'en' ? '' : ' <small>soon</small>'}</button>`).join('')}</div>`;
-  const hlBody = () => mini('hl', 'Show highlights on the board') + '<p class="note">Glow on the pieces you can move, where a piece can land and its goal position. Turn off for a clean board (you can still tap the spot you want).</p>';
+  const hlToggles = () => mini('hlDanger', 'Highlight positions in danger') + mini('hlDom', 'Highlight dominated positions') + mini('hlMove', 'Highlight available pieces with possible moves');
+  const hlBody = () => hlToggles() + '<p class="note"><b>Danger</b>: your positions that the opponent can dominate on their next move. <b>Dominated</b>: positions already dominated. <b>Available pieces</b>: your pieces that can move, and where the chosen piece can land. You can still move with every option off.</p>';
 
   function menuClick(e) {
     const el = e.target.closest('[data-t],[data-theme],[data-lang]');
