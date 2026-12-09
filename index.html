@@ -498,17 +498,16 @@ body.nohl-dom .peg.dom .halo{display:none}
 .peg .tilt,.peg .edge{position:absolute;inset:0;transform-style:preserve-3d}
 .peg .tilt{transform:none}
 .peg .edge i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--c) 0,var(--c) 80%,var(--lo) 100%);transform:translateZ(calc(var(--u,5px) * var(--z,0))) scale(var(--k,1));filter:brightness(var(--b,1))}
-.peg .face{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;transform:translateZ(calc(var(--u,5px) * 7.4)) scale(.915);
-  background:radial-gradient(circle at 50% 46%,var(--c) 0,var(--c) 62%,var(--hi) 100%);
-  box-shadow:inset 0 0 0 calc(var(--u,5px) * .34) var(--hi),inset 0 0 0 calc(var(--u,5px) * .62) rgba(0,0,0,.16),inset 0 0 0 calc(var(--u,5px) * .9) rgba(255,255,255,.12),0 calc(var(--u,5px) * .12) 0 var(--lo)}
-.peg .face::before{content:"";position:absolute;inset:11%;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.07) 0 calc(var(--u,5px) * .2),rgba(0,0,0,.06) calc(var(--u,5px) * .2) calc(var(--u,5px) * .4))}
-.peg .face b{position:relative;display:block;font-weight:900;font-size:calc(var(--u,5px) * 4.2);line-height:1;color:#ecd79a;letter-spacing:calc(var(--u,5px) * -.1);
-  transform:rotate(var(--rot,0deg));text-shadow:0 calc(var(--u,5px) * .1) 0 #b89a52,0 calc(var(--u,5px) * .2) 0 #a58a45,0 calc(var(--u,5px) * .3) calc(var(--u,5px) * .25) rgba(0,0,0,.5)}
-.peg .face b.w{color:#fff;text-shadow:0 calc(var(--u,5px) * .1) 0 #d6d6d6,0 calc(var(--u,5px) * .2) 0 #b9b9b9,0 calc(var(--u,5px) * .3) calc(var(--u,5px) * .25) rgba(0,0,0,.5)}
+.peg .face{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;transform:translateZ(calc(var(--u,5px) * 7.4));
+  background:var(--c);box-shadow:inset 0 0 0 calc(var(--u,5px) * .18) rgba(255,255,255,.18)}
+.peg .face::before{content:"";position:absolute;inset:11%;border-radius:50%;background:none}
+.peg .face b{position:relative;display:block;font-weight:900;font-size:calc(var(--u,5px) * 4.2);line-height:1;color:#0b0b0b;letter-spacing:calc(var(--u,5px) * -.1);
+  transform:rotate(var(--rot,0deg)) scaleY(1.28);text-shadow:0 calc(var(--u,5px) * .1) 0 #2a2a2a,0 calc(var(--u,5px) * .2) 0 #1d1d1d,0 calc(var(--u,5px) * .3) 0 #000,0 calc(var(--u,5px) * .42) calc(var(--u,5px) * .3) rgba(0,0,0,.55)}
+.peg .face b.w{color:#fff;text-shadow:0 calc(var(--u,5px) * .1) 0 #dcdcdc,0 calc(var(--u,5px) * .2) 0 #bdbdbd,0 calc(var(--u,5px) * .3) 0 #9a9a9a,0 calc(var(--u,5px) * .42) calc(var(--u,5px) * .3) rgba(0,0,0,.55)}
 .peg .face b.two{font-size:calc(var(--u,5px) * 3.4)}
 .peg .hit{transform:translateZ(calc(var(--u,5px) * 4));width:calc(var(--d) * 1.1);height:calc(var(--d) * 1.1);left:calc(var(--d) * -.55);top:calc(var(--d) * -.55);pointer-events:none;cursor:default}
 .probe{position:absolute;width:0;height:0}
-.board-wrap{transform:perspective(1500px) rotateX(var(--tilt,34deg));transform-style:preserve-3d;transform-origin:50% 62%;margin:-2% 0 -6%}
+.board-wrap{transform:perspective(1500px) rotateX(var(--tilt,30deg));transform-style:preserve-3d;transform-origin:50% 50%;margin:0}
 .board-wrap .slab{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
 .board-wrap .slab i{position:absolute;inset:3% 2% 2%;border-radius:3%;background:#3a2210;transform:translateZ(calc(var(--k) * -2px));box-shadow:0 0 0 1px #1c0f06}
 .board-wrap .slab i:last-child{box-shadow:0 20px 28px rgba(0,0,0,.6)}
@@ -1302,7 +1301,7 @@ const SY = (() => {
     fitBoard();
   }
   function pegsHTML(players) {
-    const EDGE = Array.from({ length: 22 }, (_, i) => `<i style="--z:${(i * 0.33).toFixed(2)};--b:${i < 19 ? (0.66 + i * 0.016).toFixed(2) : (1.12 + (i - 19) * 0.1).toFixed(2)};--k:${i < 19 ? 1 : [0.985, 0.962, 0.93][i - 19]}"></i>`).join('');
+    const EDGE = Array.from({ length: 22 }, (_, i) => `<i style="--z:${(i * 0.33).toFixed(2)};--b:${(0.66 + i * 0.016).toFixed(2)};--k:1"></i>`).join('');
     return players.map((pl, pi) => Array.from({ length: 13 }, (_, k) => k + 1).map((n) => `<div class="peg" id="pg-${pi}-${n}" data-pi="${pi}" data-n="${n}" style="--c:${HEX[pl.color]};--hi:${TOPC[pl.color]};--lo:${DARKC[pl.color]}">
       <div class="sc"><div class="shadow"></div><div class="halo"></div><div class="stage"><div class="tilt"><div class="edge">${EDGE}</div><div class="face"><b class="${n === 8 || n === 9 ? 'w ' : ''}${n > 9 ? 'two' : ''}">${n}</b></div></div></div><div class="hit"></div></div></div>`).join('')).join('');
   }
