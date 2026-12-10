@@ -489,7 +489,7 @@ body.nohl-dom .peg.dom .halo{display:none}
 /* pegs */
 .pegs{position:absolute;inset:0;pointer-events:none;transform-style:preserve-3d;transform:translateZ(3px)}
 .peg{--d:calc(var(--u,5px) * 7.7);position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;
-  transform:translate(calc((var(--x,0) + 10) * var(--u,5px)),calc((var(--y,0) + 10) * var(--u,5px)));transition:transform .17s cubic-bezier(.3,.9,.4,1)}
+  transform:translate(calc((var(--x,0) + 6) * var(--u,5px)),calc((var(--y,0) + 6) * var(--u,5px)));transition:transform .17s cubic-bezier(.3,.9,.4,1)}
 .peg,.peg .sc{transform-style:preserve-3d}
 .peg .sc{position:absolute;left:0;top:0;width:0;height:0;transform:scale(var(--s,1));transition:transform .2s}
 .peg .stage,.peg .shadow,.peg .hit,.peg .halo{position:absolute;width:var(--d);height:var(--d);left:calc(var(--d) / -2);top:calc(var(--d) / -2);border-radius:50%}
@@ -659,7 +659,7 @@ window.SYCOARD_YOUTUBE_URL = 'https://youtube.com/@sycoard?si=Dykh6aNRLZcDVpBE';
         <div class="play-col" id="playCol">
           <div class="board-wrap" id="boardWrap">
             <div class="slab" aria-hidden="true"><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><i style="--k:7"></i></div>
-            <svg id="board" viewBox="-10 -10 120 120" role="img" aria-label="Sycoard board"></svg>
+            <svg id="board" viewBox="-6 -6 112 112" role="img" aria-label="Sycoard board"></svg>
             <div class="pegs" id="pegs"></div>
           </div>
           <div class="dock">
@@ -832,13 +832,13 @@ const BOARD = (() => {
       <radialGradient id="numfill" cx=".45" cy=".4" r=".75"><stop offset="0" stop-color="#fbfaf8"/><stop offset="1" stop-color="#dcd9dd"/></radialGradient>
       <radialGradient id="grnfill" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#43bd5d"/><stop offset="1" stop-color="#1f8c3a"/></radialGradient>
     </defs>`;
-    const frame = `<rect x="-9.4" y="-9.4" width="118.8" height="118.8" rx="5" fill="url(#leather)" stroke="#3a1606" stroke-width=".6"/>
-      <rect x="-9.4" y="-9.4" width="118.8" height="118.8" rx="5" fill="url(#grain)"/>
-      <rect x="-8.8" y="-8.8" width="117.6" height="117.6" rx="4.6" fill="none" stroke="#f0b27a" stroke-opacity=".5" stroke-width=".35"/>
-      <rect x="-6.6" y="-6.6" width="113.2" height="113.2" rx="3.6" fill="none" stroke="#fff6e6" stroke-width=".5" stroke-dasharray="1.6 1.1" stroke-linecap="round"/>
-      <rect x="-4.3" y="-4.3" width="108.6" height="108.6" rx="2.8" fill="none" stroke="#5a2408" stroke-opacity=".6" stroke-width=".45"/>
-      <rect x="-3.6" y="-3.6" width="107.2" height="107.2" rx="2.6" fill="#f7f3ea" stroke="#3a1606" stroke-width=".35"/>
-      <rect x="-2.4" y="-2.4" width="104.8" height="104.8" rx="2" fill="none" stroke="#c9b9a4" stroke-width=".25" stroke-dasharray=".9 .8"/>`;
+    const frame = `<rect x="-5.6" y="-5.6" width="111.2" height="111.2" rx="4" fill="url(#leather)" stroke="#3a1606" stroke-width=".6"/>
+      <rect x="-5.6" y="-5.6" width="111.2" height="111.2" rx="4" fill="url(#grain)"/>
+      <rect x="-5.1" y="-5.1" width="110.2" height="110.2" rx="3.7" fill="none" stroke="#f0b27a" stroke-opacity=".5" stroke-width=".3"/>
+      <rect x="-4.2" y="-4.2" width="108.4" height="108.4" rx="3" fill="none" stroke="#fff6e6" stroke-width=".45" stroke-dasharray="1.6 1.1" stroke-linecap="round"/>
+      <rect x="-3.2" y="-3.2" width="106.4" height="106.4" rx="2.5" fill="none" stroke="#5a2408" stroke-opacity=".6" stroke-width=".4"/>
+      <rect x="-2.6" y="-2.6" width="105.2" height="105.2" rx="2.2" fill="#f7f3ea" stroke="#3a1606" stroke-width=".3"/>
+      <rect x="-1.6" y="-1.6" width="103.2" height="103.2" rx="1.8" fill="none" stroke="#c9b9a4" stroke-width=".22" stroke-dasharray=".9 .8"/>`;
     let out = defs + frame + (flip ? '<g transform="rotate(180 50 50)">' : '<g>') + art() + '</g>';
     if (uid) ['leather', 'grain', 'orgfill', 'gryfill', 'numfill', 'grnfill', 'outline', 'lgc'].forEach((k) => { out = out.split('id="' + k + '"').join('id="' + k + uid + '"').split('url(#' + k + ')').join('url(#' + k + uid + ')'); });
     return out;
@@ -1307,7 +1307,7 @@ const SY = (() => {
   }
   function fitBoard() {
     const w = $('#boardWrap').clientWidth;
-    if (w) $('#boardWrap').style.setProperty('--u', (w / 120) + 'px');
+    if (w) $('#boardWrap').style.setProperty('--u', (w / 112) + 'px');
   }
   if (window.ResizeObserver) new ResizeObserver(fitBoard).observe($('#boardWrap')); else window.addEventListener('resize', fitBoard);
 
@@ -1530,10 +1530,10 @@ const SY = (() => {
     hom = solveH(pr.map((d) => { const r = d.getBoundingClientRect(); return [r.left, r.top]; }), pts);
   }
   const boardPt = (e) => {
-    const w = $('#boardWrap'), u = w.offsetWidth / 120;
+    const w = $('#boardWrap'), u = w.offsetWidth / 112;
     if (!hom) probeBoard();
     const [px, py] = hom(e.clientX, e.clientY + u * 3.6);
-    return [px / u - 10, py / u - 10];
+    return [px / u - 6, py / u - 6];
   };
   function dropTarget(x, y) {
     if (!app.sel) return -1;
@@ -1597,8 +1597,12 @@ const SY = (() => {
   }
   function updateActions() {
     const box = $('#gActions'); if (!box || !app.session) return;
-    box.classList.toggle('off', !!app.online);
-    if (app.online) return;
+    box.classList.toggle('off', !!(app.online && app.online.spectator));
+    if (app.online) {                                   // online: buttons stay visible; hint works on your turn, undo/restart need both players so they stay disabled
+      $('#gUndo').disabled = true; $('#gRestart').disabled = true;
+      $('#gHint').disabled = !actorHuman();
+      return;
+    }
     const can = actorHuman();
     $('#gUndo').disabled = !can || undoIdx() < 0;
     $('#gHint').disabled = !can;
@@ -1614,7 +1618,7 @@ const SY = (() => {
   $('#gHint').onclick = () => giveHint();
   $('#gRestart').onclick = () => { if (app.online) return; modal('<h3>Restart this game?</h3><p>The current match is lost and a new one starts with the same setup.</p>', [{ label: 'Keep playing', dark: true }, { label: 'Restart', fn: () => startGame() }]); };
   function giveHint() {
-    if (!actorHuman() || app.online) return;
+    if (!actorHuman()) return;
     const s = app.session.state, m = SY.chooseMove(s, 'advanced'); if (!m) return;
     app.hint = { pi: s.turn, n: m.n, to: m.to }; app.showHint = true;
     selectPiece(s.turn, m.n);
