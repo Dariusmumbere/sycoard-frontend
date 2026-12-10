@@ -1429,10 +1429,11 @@ const SY = (() => {
     if (o && o.pid !== s.turn) { st.innerHTML = `Waiting for ${esc(p.name)}…<small>They are choosing a move.</small>`; return; }
     const hintTxt = app.showHint && app.hint ? `Hint: move piece <b>${app.hint.n}</b> to a highlighted spot.` : '';
     if (app.sel) {
-      const k = app.sel.dests.size, note = k ? hintTxt : 'This piece has no legal move right now – pick another.';
-      st.innerHTML = `Piece <b>${app.sel.n}</b> selected${note ? `<small>${note}</small>` : ''}`;
-      c.innerHTML = '<button class="mini2" id="cancelSel">Cancel</button>';
-      $('#cancelSel').onclick = () => { app.sel = null; renderControls(); };
+      const k = app.sel.dests.size, mid = app.sel.pre.length > 1, note = mid ? 'Bonus! Slide it again to skip or step once more, or stop here.' : (k ? hintTxt : 'This piece has no legal move right now – pick another.');
+      st.innerHTML = `Piece <b>${app.sel.n}</b> ${mid ? 'skipped' : 'selected'}${note ? `<small>${note}</small>` : ''}`;
+      c.innerHTML = (mid ? '<button class="mini2" id="stopHere">Stop here</button> ' : '') + '<button class="mini2" id="cancelSel">Cancel</button>';
+      $('#cancelSel').onclick = () => { resetStage(); app.sel = null; drawHl(); renderControls(); };
+      if (mid) $('#stopHere').onclick = () => { const sel = app.sel, to = sel.pre[sel.pre.length - 1]; app.dropped = keyOf(sel.pi, sel.n); dispatch({ type: 'move', n: sel.n, to }); };
     } else {
       st.innerHTML = `${o ? 'Your move' : esc(p.name) + ', your move'}${hintTxt ? `<small>${hintTxt}</small>` : ''}`;
     }
@@ -1456,7 +1457,7 @@ const SY = (() => {
     if (prefs.hlDom) for (let pi = 0; pi < 2; pi++) for (let n = 1; n <= 13; n++) if (SY.isDom(s, pi, n)) { const [x, y] = P(SY.TARGET[pi][n]); h += `<circle class="hl-dom" cx="${x}" cy="${y}" r="5.2"/>`; }
     if (s.last && s.phase !== 'over') { const [x1, y1] = P(s.last.from), [x2, y2] = P(s.last.to); h += `<circle class="hl-last" cx="${x1}" cy="${y1}" r="4.9"/><circle class="hl-last" cx="${x2}" cy="${y2}" r="5.4"/>`; }
     if (app.sel && actorHuman()) {
-      const { pi, n, dests } = app.sel, col = LIGHT[s.players[pi].color], tgt = SY.TARGET[pi][n];
+      const { pi, n } = app.sel, dests = visDests(app.sel), col = LIGHT[s.players[pi].color], tgt = SY.TARGET[pi][n];
       const [tx, ty] = P(tgt); h += `<circle class="hl-target" cx="${tx}" cy="${ty}" r="5.6"/>`;
       dests.forEach((r, to) => {
         const [x, y] = P(to), isT = to === tgt;
@@ -1469,17 +1470,43 @@ const SY = (() => {
   }
   $('#board').addEventListener('click', (e) => {
     const g = e.target.closest('.hl-dg'); if (!g || !app.sel || !actorHuman()) return;
-    const sel = app.sel; dispatch({ type: 'move', n: sel.n, to: +g.dataset.to });
+    if (visDests(app.sel).has(+g.dataset.to)) pick(+g.dataset.to);
   });
   $('#board').addEventListener('mouseover', (e) => {
     const g = e.target.closest('.hl-dg'), pl = $('#hlpath'); if (!pl || !app.sel) return;
     if (!g) { pl.setAttribute('points', ''); return; }
-    const r = app.sel.dests.get(+g.dataset.to); if (!r) return;
+    const r = visDests(app.sel).get(+g.dataset.to); if (!r) return;
     pl.setAttribute('stroke', LIGHT[app.session.state.players[app.sel.pi].color]);
     pl.setAttribute('points', r.path.map((id) => P(id).join(',')).join(' '));
   });
   $('#board').addEventListener('mouseleave', () => { const pl = $('#hlpath'); if (pl) pl.setAttribute('points', ''); });
 
+  /* ---- pieces 8 and 9: a skip that earns a bonus is played in separate drags ---- */
+  const staged = (sel) => sel.n === 8 || sel.n === 9;
+  function visDests(sel) {                              // positions the piece can be dragged to right now
+    if (!staged(sel)) return sel.dests;
+    const out = new Map(), pre = sel.pre;
+    sel.dests.forEach((r, to) => { if (r.path.length === pre.length + 1 && pre.every((v, i) => r.path[i] === v)) out.set(to, r); });
+    return out;
+  }
+  function hasMore(sel, t) {
+    const pre = sel.pre.concat(t); let yes = false;
+    sel.dests.forEach((r) => { if (r.path.length === pre.length + 1 && pre.every((v, i) => r.path[i] === v)) yes = true; });
+    return yes;
+  }
+  function resetStage() {
+    const sel = app.sel; if (!sel) return;
+    if (sel.pre && sel.pre.length > 1) { const v = app.view[keyOf(sel.pi, sel.n)]; if (v) v.p = sel.pre[0]; layout(); }
+  }
+  function pick(to) {                                   // a position was chosen by drag or tap
+    const sel = app.sel, key = keyOf(sel.pi, sel.n);
+    if (staged(sel) && hasMore(sel, to)) {              // bonus available: keep the piece in hand, wait for the next drag
+      sel.pre.push(to); app.view[key].p = to; app.dropped = key; layout(); drawHl(); renderControls();
+      return;
+    }
+    app.dropped = key; app.view[key].p = to; layout();
+    dispatch({ type: 'move', n: sel.n, to });
+  }
   /* ---- slide a piece: press it, drag it onto a highlighted position, let go (a plain tap still selects) ---- */
   let drag = null;
   let hom = null;
@@ -1511,7 +1538,7 @@ const SY = (() => {
   function dropTarget(x, y) {
     if (!app.sel) return -1;
     let best = -1, bd = 7.5;
-    app.sel.dests.forEach((r, to) => { const [dx, dy] = P(to), d = Math.hypot(dx - x, dy - y); if (d < bd) { bd = d; best = to; } });
+    visDests(app.sel).forEach((r, to) => { const [dx, dy] = P(to), d = Math.hypot(dx - x, dy - y); if (d < bd) { bd = d; best = to; } });
     return best;
   }
   function markOver(to) { $$('#hlg .hl-dg').forEach((g) => g.classList.toggle('over', +g.dataset.to === to)); }
@@ -1541,22 +1568,24 @@ const SY = (() => {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null; d.el.classList.remove('drag'); markOver(-1);
     if (!d.moved) {                                     // plain tap: toggle the selection like before
-      if (d.wasSel) { app.sel = null; renderControls(); }
+      if (d.wasSel) {
+        if (app.sel && app.sel.pre && app.sel.pre.length > 1) { const sel = app.sel; app.dropped = keyOf(sel.pi, sel.n); dispatch({ type: 'move', n: sel.n, to: sel.pre[sel.pre.length - 1] }); return; }   // tap on a piece that is mid-bonus = stop here
+        app.sel = null; renderControls();
+      }
       return;
     }
     const [x, y] = boardPt(e), to = actorHuman() ? dropTarget(x, y) : -1;
     if (to >= 0 && app.sel && app.sel.pi === d.pi && app.sel.n === d.n) {
-      app.dropped = keyOf(d.pi, d.n);                   // the piece is already there: don't replay the hop animation
-      app.view[keyOf(d.pi, d.n)].p = to; layout();
-      dispatch({ type: 'move', n: d.n, to });
+      pick(to);                                         // the piece is already there: no hop replay; pieces 8/9 may wait for a bonus drag
     } else layout();                                    // not a legal spot: the piece slides back home
   }
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', (e) => { if (drag && e.pointerId === drag.id) cancelDrag(); });
   function selectPiece(pi, n) {
+    resetStage();
     const s = app.session.state;
     const dests = SY.reach(SY.occOf(s), pi, n, s.pos[pi][n - 1]);
-    app.sel = { pi, n, dests };
+    app.sel = { pi, n, dests, pre: [s.pos[pi][n - 1]] };
     renderControls();
     if (!dests.size) toast('Piece ' + n + ' cannot move right now');
   }
