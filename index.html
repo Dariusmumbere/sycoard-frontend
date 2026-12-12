@@ -903,7 +903,6 @@ const SY = (() => {
         let ok = false, nb = bonusUsed;
         if (R.sp) {
           if (jumps === 0) ok = true;
-          else if (jumps === 1 && yn === R.sp) ok = true;
           else if (jsp && !bonusUsed) { ok = true; nb = true; }
         } else ok = jumps < R.max;
         if (!ok) continue;
@@ -1744,7 +1743,7 @@ const SY = (() => {
       <li><b>6</b> – skip one piece of its own colour only (or step).</li>
       <li><b>12</b> – skip up to two pieces of its own colour (or step).</li>
       <li><b>13</b> – skip one piece, or two pieces of any colour in one straight diagonal line.</li>
-      <li><b>8</b> – skip any one piece, or two if the second is a <b>2</b>. After skipping a 2 it gains power: one more skip or one step.</li>
+      <li><b>8</b> – skip any one piece. Only after skipping a <b>2</b> does it gain power: one more skip or one step.</li>
       <li><b>9</b> – same as 8, but with the <b>5</b>.</li></ul>
     <h4 class="rh">Special spots</h4><ul class="rule-list">
       <li><b>Safe spots</b> (white boxes, positions 10 and 11): a piece standing there may also travel straight along the blue arrow – 11 → 3, 10 → 4 – if that spot is empty.</li>
