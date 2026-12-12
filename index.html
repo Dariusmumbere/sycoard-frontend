@@ -885,7 +885,7 @@ const SY = (() => {
       const o = out.get(pos);
       if (!o || o.path.length > path.length) out.set(pos, { path: path.slice(), over: over.slice() });
     };
-    const rec = (pos, jumps, jsp, bonusUsed, path, over, first) => {
+    const rec = (pos, jumps, jsp, bonusUsed, path, over, first, ld) => {
       const dirs = first && GREEN_DIR[pos] !== undefined ? [GREEN_DIR[pos]] : [0, 1, 2, 3, 4, 5, 6, 7];
       for (const d of dirs) {
         const m = NB[pos][d]; if (m < 0) continue;
@@ -907,13 +907,24 @@ const SY = (() => {
           else if (jsp && !bonusUsed) { ok = true; nb = true; }
         } else ok = jumps < R.max;
         if (!ok) continue;
+        if (n === 13 && jumps >= 1 && !(d === ld && d < 4)) continue;   // 13: a second skip must continue in the same straight diagonal line
         const nj = jsp || (R.sp && yn === R.sp);
         const np = path.concat(l), no = over.concat(m);
         put(l, np, no);
-        rec(l, jumps + 1, nj, nb, np, no, false);
+        rec(l, jumps + 1, nj, nb, np, no, false, d);
       }
     };
-    rec(from, 0, false, false, [from], [], true);
+    rec(from, 0, false, false, [from], [], true, -1);
+    if (n === 12 || n === 13) {                    // straight leap over TWO pieces standing side by side (12: own colour, any direction · 13: any colour, diagonal only)
+      for (const d of (n === 13 ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 5, 6, 7])) {
+        const m1 = NB[from][d], m2 = m1 < 0 ? -1 : NB[m1][d], l = m2 < 0 ? -1 : NB[m2][d];
+        if (l < 0 || occ[m1] < 0 || occ[m2] < 0 || occ[l] >= 0) continue;
+        const a = occ[m1], b = occ[m2];
+        if (n === 12 && (((a / 14) | 0) !== pid || ((b / 14) | 0) !== pid)) continue;
+        if ((m1 === CENTER && ((a / 14) | 0) !== pid && a % 14 === n && [1, 3, 4].includes(a % 14)) || (m2 === CENTER && ((b / 14) | 0) !== pid && b % 14 === n && [1, 3, 4].includes(b % 14))) continue;
+        put(l, [from, l], [m1, m2]);
+      }
+    }
     const sr = SAFE_ROUTE[from];
     if (sr !== undefined && occ[sr] < 0) put(sr, [from, sr], []);
     occ[from] = saved;
@@ -1598,8 +1609,9 @@ const SY = (() => {
   function updateActions() {
     const box = $('#gActions'); if (!box || !app.session) return;
     box.classList.toggle('off', !!(app.online && app.online.spectator));
-    if (app.online) {                                   // online: buttons stay visible; hint works on your turn, undo/restart need both players so they stay disabled
-      $('#gUndo').disabled = true; $('#gRestart').disabled = true;
+    if (app.online) {                                   // online: hint works on your turn; undo / restart are requests your opponent must accept
+      const o = app.online, live = !o.spectator && o.started && !o.left && !o.tour && app.session.state.phase === 'play' && !o.reqWait && !app.busy;
+      $('#gUndo').disabled = !(live && o.recv > 0); $('#gRestart').disabled = !live;
       $('#gHint').disabled = !actorHuman();
       return;
     }
@@ -1614,9 +1626,15 @@ const SY = (() => {
     app.sel = null; app.hint = null; app.showHint = false; app.loop++; app.busy = false;
     syncView(); renderAll(); pushLog('↶ Move undone'); loop();
   }
-  $('#gUndo').onclick = doUndo;
+  function olRequest(kind) {
+    const o = app.online; if (!o || o.spectator || o.reqWait) return;
+    if (!wsSend({ type: 'req', kind })) { toast('Not connected – try again in a moment'); return; }
+    o.reqWait = true; updateActions();
+    clearTimeout(o.reqT); o.reqT = setTimeout(() => { if (app.online === o) { o.reqWait = false; updateActions(); } }, 90000);
+  }
+  $('#gUndo').onclick = () => { if (app.online) { olRequest('undo'); return; } doUndo(); };
   $('#gHint').onclick = () => giveHint();
-  $('#gRestart').onclick = () => { if (app.online) return; modal('<h3>Restart this game?</h3><p>The current match is lost and a new one starts with the same setup.</p>', [{ label: 'Keep playing', dark: true }, { label: 'Restart', fn: () => startGame() }]); };
+  $('#gRestart').onclick = () => { if (app.online) { modal('<h3>Ask to restart?</h3><p>Your opponent has to agree. If they do, the match starts again from the beginning.</p>', [{ label: 'Keep playing', dark: true }, { label: 'Send request', fn: () => olRequest('restart') }]); return; } modal('<h3>Restart this game?</h3><p>The current match is lost and a new one starts with the same setup.</p>', [{ label: 'Keep playing', dark: true }, { label: 'Restart', fn: () => startGame() }]); };
   function giveHint() {
     if (!actorHuman()) return;
     const s = app.session.state, m = SY.chooseMove(s, 'advanced'); if (!m) return;
@@ -1725,7 +1743,7 @@ const SY = (() => {
       <li><b>1 2 3 4 5 7 10 11</b> – skip any one piece.</li>
       <li><b>6</b> – skip one piece of its own colour only (or step).</li>
       <li><b>12</b> – skip up to two pieces of its own colour (or step).</li>
-      <li><b>13</b> – skip up to any two pieces.</li>
+      <li><b>13</b> – skip one piece, or two pieces of any colour in one straight diagonal line.</li>
       <li><b>8</b> – skip any one piece, or two if the second is a <b>2</b>. After skipping a 2 it gains power: one more skip or one step.</li>
       <li><b>9</b> – same as 8, but with the <b>5</b>.</li></ul>
     <h4 class="rh">Special spots</h4><ul class="rule-list">
@@ -1952,6 +1970,21 @@ const SY = (() => {
       case 'chat': chatPush(m.msg, true); break;
       case 'chat_err': toast(m.error || 'Message not sent'); break;
       case 'rtc': rtcOnMessage(m); break;
+      case 'req_sent': toast(m.kind === 'undo' ? 'Undo request sent…' : 'Restart request sent…'); break;
+      case 'req': {
+        if (o.spectator) break;
+        const who = esc(((seatInfo(m.seat) || {}).name) || 'Your opponent'), undo = m.kind === 'undo';
+        const reply = (accept) => wsSend({ type: 'req_reply', accept });
+        modal(`<h3>${undo ? 'Undo request' : 'Restart request'}</h3><p>${who} asks to ${undo ? 'take back their last move' : 'restart the match from the beginning'}. Do you agree?</p>`,
+          [{ label: 'Decline', dark: true, fn: () => reply(false) }, { label: 'Accept', fn: () => reply(true) }]);
+        break;
+      }
+      case 'req_result':
+        o.reqWait = false; clearTimeout(o.reqT);
+        if (m.ok) toast(m.kind === 'undo' ? '↶ Move undone' : '↻ Match restarted');
+        else if (!o.spectator) toast(m.reason === 'declined' ? 'Your opponent declined' : (m.reason || 'Request not possible'));
+        if (app.session) updateActions();
+        break;
       case 'action':
         if (!o.started) break;
         if (m.seq < o.recv) break;                                   // already have it
